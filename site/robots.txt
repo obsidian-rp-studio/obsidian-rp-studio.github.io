@@ -1,0 +1,2 @@
+User-agent: *
+Sitemap: https://obsidian-rp-studio.github.io/sitemap.xml
