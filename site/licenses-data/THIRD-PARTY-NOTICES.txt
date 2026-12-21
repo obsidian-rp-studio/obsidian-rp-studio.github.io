@@ -1,0 +1,32 @@
+Obsidian RP — Third-party notices / Avisos de terceiros
+
+This index accompanies the static website. The referenced texts are included
+in the same build. Paths below are relative to this file.
+Este índice acompanha o site estático. Os textos indicados estão incluídos na
+mesma distribuição. Os caminhos abaixo são relativos a este arquivo.
+
+FONTS / FONTES — SIL Open Font License 1.1
+* Inter 4.001, upstream 66647c0bb — © 2016 The Inter Project Authors.
+  ../fonts/Inter-OFL-1.1.txt
+* Space Grotesk 2.000 — © 2020 The Space Grotesk Project Authors.
+  ../fonts/Space-Grotesk-OFL-1.1.txt
+* JetBrains Mono 2.211 — © 2020 The JetBrains Mono Project Authors.
+  ../fonts/JetBrains-Mono-OFL-1.1.txt
+
+ICONS / ÍCONES
+* Lucide 0.525.0 — ISC and Feather-derived portions under MIT, as indicated
+  in the upstream license. Lucide-0.525.0-LICENSE.txt and Feather-LICENSE.txt.
+
+BROWSER CODE / CÓDIGO NO NAVEGADOR
+* React 19.3.1, React DOM 19.3.1, Scheduler 0.28.0 — React-MIT.txt.
+* Astro 7.5.2 (generated island bootstrap), @astrojs/react 7.1.10 and
+  @astrojs/react-renderer 0.1.5 — Astro-MIT.txt (full upstream text).
+* Zod 4.6.7 — Zod-MIT.txt.
+* Rolldown 1.5.1 generated runtime helper — Rolldown-MIT.txt and
+  Rolldown-UPSTREAM-NOTICES.txt (complete upstream attribution retained
+  conservatively; not a list of everything shipped by this site).
+
+Build/test packages themselves are not shipped with this static site.
+As ferramentas de build/teste em si não são distribuídas com este site.
+Neither this notice nor the preset license grants trademark rights.
+Nem este aviso nem a licença do preset concedem direitos de marca.

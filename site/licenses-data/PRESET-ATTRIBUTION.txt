@@ -1,0 +1,16 @@
+Obsidian RP — Obsidian v0.9.9.7 (Epistemic Integrity Universal)
+Author / Autor: Rafael Lima Ramalhete (AI-assisted development with ChatGPT).
+License / Licença: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+When sharing, keep applicable notices and identify whether and how this copy
+was modified. Example: “Activation settings changed using the Obsidian RP
+Configurator” (only if applicable). This notice is separate from the JSON.
+The license applies to original material the author has rights to license,
+not third-party materials or trademarks.
+
+Ao compartilhar, preserve os avisos aplicáveis e indique se e como esta
+cópia foi modificada. Exemplo: “Configurações de ativação alteradas pelo
+Configurador do Obsidian RP” (somente quando aplicável). Este aviso é separado
+do JSON. A licença abrange o material original que o autor tem direito de
+licenciar, não materiais de terceiros ou marcas.
