@@ -1,0 +1,107 @@
+# Private template only. Activate the workflow in the dedicated public distribution repository.
+# Approved target slug; owner must recheck availability and default branch before activation.
+name: Publish reviewed static copy
+on:
+  workflow_dispatch:
+    inputs:
+      approved_commit:
+        description: Reviewed full distribution commit SHA (main)
+        required: true
+        type: string
+      approved_inventory:
+        description: Inventory SHA-256 of the independently reviewed static build
+        required: true
+        type: string
+      release_version:
+        description: Owner-approved website release version (for example, v1.0.0)
+        required: true
+        type: string
+      authorization:
+        description: Type PUBLISH-OBSIDIAN-RP only after owner approval
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: obsidian-rp-pages
+  cancel-in-progress: false
+jobs:
+  artifact:
+    if: github.repository == 'obsidian-rp-studio/obsidian-rp-studio.github.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      inventory: ${{ steps.gate.outputs.inventory }}
+      release_version: ${{ steps.gate.outputs.release_version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        id: pages
+        with:
+          enablement: false
+      - id: gate
+        name: Verify reviewed commit, destination and immutable static bytes
+        env:
+          APPROVED: ${{ inputs.approved_commit }}
+          EXPECTED: ${{ inputs.approved_inventory }}
+          AUTHORIZATION: ${{ inputs.authorization }}
+          RELEASE_VERSION: ${{ inputs.release_version }}
+          PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
+          PAGES_BASE: ${{ steps.pages.outputs.base_path }}
+        run: |
+          [[ "$AUTHORIZATION" == 'PUBLISH-OBSIDIAN-RP' ]]
+          [[ "$APPROVED" =~ ^[a-f0-9]{40}$ && "$APPROVED" == "$GITHUB_SHA" ]]
+          [[ "$EXPECTED" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$RELEASE_VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]
+          [[ "$PAGES_ORIGIN" == 'https://obsidian-rp-studio.github.io' && ( -z "$PAGES_BASE" || "$PAGES_BASE" == '/' ) ]]
+          export PAGES_BASE=''
+          PYTHONOPTIMIZE=0 python3 - <<'PY'
+          import hashlib, os, pathlib, re
+          root = pathlib.Path('site')
+          sha = lambda b: hashlib.sha256(b).hexdigest()
+          assert root.is_dir() and not root.is_symlink()
+          manifest = []
+          for p in root.rglob('*'):
+              assert not p.is_symlink()
+              if p.is_dir():
+                  continue
+              rel = p.relative_to(root).as_posix()
+              assert re.fullmatch(r'[A-Za-z0-9_./-]+', rel) and not any(x.startswith('.') for x in p.relative_to(root).parts)
+              assert p.is_file() and p.stat().st_nlink == 1
+              manifest.append((rel, sha(p.read_bytes())))
+          preset = root/'presets/Obsidian-v0.9.9.7-Epistemic-Integrity-Universal.json'
+          assert sha(preset.read_bytes()) == '4328945323c2bb3f31a1990d41b58578ed99a30e64fbb5e789a5397e8b5537d3'
+          assert all((root/name).is_file() for name in ('404.html', 'index.html', 'robots.txt', 'sitemap.xml'))
+          assert (root/'robots.txt').read_text() == ('User-agent: *\nSitemap: ' + os.environ['PAGES_ORIGIN'] + os.environ['PAGES_BASE'] + '/sitemap.xml\n')
+          actual = sha(''.join(f'{digest}  {rel}\n' for rel,digest in sorted(manifest)).encode())
+          assert actual == os.environ['EXPECTED']
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write(f'inventory={actual}\n')
+              out.write(f'release_version={os.environ["RELEASE_VERSION"]}\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
+              out.write(f'Distribution commit: `{os.environ["GITHUB_SHA"]}`\n\nReviewed inventory SHA-256: `{actual}`\n')
+          PY
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+          retention-days: 1
+  publish:
+    needs: artifact
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Record deployment
+        env:
+          INVENTORY: ${{ needs.artifact.outputs.inventory }}
+          RELEASE_VERSION: ${{ needs.artifact.outputs.release_version }}
+        run: printf 'Website release %s from distribution commit `%s`.\n\nReviewed SHA-256 `%s`.\n' "$RELEASE_VERSION" "$GITHUB_SHA" "$INVENTORY" >> "$GITHUB_STEP_SUMMARY"
